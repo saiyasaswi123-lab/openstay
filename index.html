@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenStay | Hotel Concierge</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;color:#172033}
+header{background:#102c40;color:white;padding:25px;text-align:center}
+main{max-width:700px;margin:auto;padding:16px}
+section{background:white;padding:20px;border-radius:14px;margin-bottom:16px}
+button{background:#087f75;color:white;border:0;padding:12px;margin:4px;border-radius:8px;cursor:pointer}
+input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px}
+article{padding:12px;border-bottom:1px solid #ddd}
+small{color:#64748b}
+a{color:#087f75}
+</style>
+</head>
+<body>
+<header>
+<h1>OpenStay</h1>
+<p>Open-source hotel concierge</p>
+</header>
+<main>
+<section>
+<h2>Guest Services</h2>
+<input id="room" placeholder="Demo room number">
+<select id="service">
+<option>Water bottle</option>
+<option>Fresh towels</option>
+<option>Room cleaning</option>
+<option>Maintenance</option>
+<option>Wi-Fi assistance</option>
+</select>
+<button onclick="requestService()">Submit Request</button>
+<p id="message" role="status"></p>
+</section>
+
+<section>
+<h2>Guest Assistant</h2>
+<input id="question" placeholder="How can we help you?">
+<button onclick="reply()">Ask</button>
+<p id="answer" role="status"></p>
+</section>
+
+<section>
+<h2>Explore Nearby</h2>
+<button onclick="maps('restaurants')">Restaurants</button>
+<button onclick="maps('movie theatres')">Theatres</button>
+<button onclick="maps('tourist attractions')">Attractions</button>
+<button onclick="maps('pharmacies')">Pharmacies</button>
+<button onclick="maps('hospitals')">Hospitals</button>
+</section>
+
+<section>
+<h2>Reception Dashboard</h2>
+<small>Local demonstration only</small>
+<div id="tickets"></div>
+</section>
+<p><small>OpenStay v0.1 | MIT License</small></p>
+</main>
+
+<script>
+const el=id=>document.getElementById(id);
+let tickets=JSON.parse(localStorage.getItem('openstayTickets')||'[]');
+
+function save(){
+localStorage.setItem('openstayTickets',JSON.stringify(tickets));
+render();
+}
+
+function requestService(){
+const room=el('room').value.trim();
+if(!room){
+el('message').textContent='Please enter a room number.';
+return;
+}
+tickets.push({
+room:room,
+service:el('service').value,
+status:'Pending',
+time:new Date().toISOString()
+});
+save();
+el('message').textContent='Demo request submitted successfully.';
+}
+
+function render(){
+const box=el('tickets');
+box.replaceChildren();
+if(!tickets.length){
+box.textContent='No requests yet.';
+}
+tickets.forEach((t,i)=>{
+const row=document.createElement('article');
+const overdue=t.status==='Pending' &&
+Date.now()-Date.parse(t.time)>72*3600000;
+const label=document.createElement('p');
+label.textContent='Room '+t.room+' | '+t.service+' | '+(overdue?'Overdue':t.status);
+row.appendChild(label);
+if(t.status==='Pending'){
+const btn=document.createElement('button');
+btn.textContent='Mark Resolved';
+btn.onclick=()=>{
+tickets[i].status='Resolved';
+save();
+};
+row.appendChild(btn);
+}
+box.appendChild(row);
+});
+}
+
+function reply(){
+const q=el('question').value.toLowerCase();
+let a='Please contact reception for assistance.';
+if(q.includes('wifi')||q.includes('wi-fi'))
+a='Please request Wi-Fi assistance above.';
+else if(q.includes('water'))
+a='Select Water bottle under Guest Services.';
+else if(q.includes('towel'))
+a='Select Fresh towels under Guest Services.';
+else if(q.includes('clean'))
+a='Select Room cleaning under Guest Services.';
+else if(q.includes('restaurant')||q.includes('nearby'))
+a='Use Explore Nearby to find local places.';
+el('answer').textContent=a;
+}
+
+function maps(place){
+window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place+' near me'),'_blank','noopener');
+}
+render();
+</script>
+</body>
+</html>
